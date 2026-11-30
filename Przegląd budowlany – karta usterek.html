@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Przegląd budowlany – karta usterek</title>
+<style>
+:root{--bg:#eceae4;--surf:#fff;--ink:#0f1720;--mut:#46515c;--acc:#ffc400;--red:#b3001b;--amb:#7a4d00;--blu:#0b3d91;--line:#0f1720;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1116;--surf:#161e27;--ink:#f3f5f7;--mut:#aab5c0;--red:#ff7a8a;--amb:#ffc84d;--blu:#86b4ff;--line:#f3f5f7}}
+:root[data-theme="dark"]{--bg:#0c1116;--surf:#161e27;--ink:#f3f5f7;--mut:#aab5c0;--red:#ff7a8a;--amb:#ffc84d;--blu:#86b4ff;--line:#f3f5f7}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+#app{max-width:720px;margin:0 auto;padding:0 12px 40px}
+.top{background:var(--ink);color:var(--bg);margin:0 -12px 14px;padding:14px 16px;border-bottom:6px solid var(--acc);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top h1{font-size:20px;margin:0;line-height:1.2}
+.top span{font-weight:700;background:var(--acc);color:#0f1720;padding:4px 10px;border-radius:4px;white-space:nowrap}
+.card{background:var(--surf);border:2px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 10px}
+label{display:block;font-weight:700;margin:10px 0 4px}
+input[type=text],input[type=date],textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--surf);border:2px solid var(--line);border-radius:6px;padding:12px;min-height:50px}
+textarea{min-height:96px;resize:vertical}
+:focus-visible{outline:4px solid var(--blu);outline-offset:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;font:700 18px/1.2 inherit;font-family:inherit;border:2px solid var(--line);border-radius:6px;background:var(--surf);color:var(--ink);padding:10px 14px;cursor:pointer;text-align:center}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--acc);color:#0f1720}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn.dng{border-color:var(--red);color:var(--red)}
+.btn.sm{min-height:46px;font-size:16px;width:auto;flex:1}
+.row{display:flex;gap:8px;margin-top:10px}
+.cam{min-height:72px;font-size:20px}
+#prev{display:none;margin-top:10px;position:relative}
+#prev img{width:100%;max-height:260px;object-fit:contain;background:#000;border-radius:6px;display:block}
+.seg{display:grid;grid-template-columns:1fr;gap:8px}
+.seg input{position:absolute;opacity:0}
+.seg label{margin:0;border:2px solid var(--line);border-radius:6px;padding:14px;min-height:54px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+.seg input:checked+label{background:var(--ink);color:var(--bg);box-shadow:inset 8px 0 0 var(--acc)}
+.seg input:focus-visible+label{outline:4px solid var(--blu);outline-offset:2px}
+.it{background:var(--surf);border:2px solid var(--line);border-left-width:10px;border-radius:6px;margin-bottom:12px;overflow:hidden}
+.it.p0{border-left-color:var(--red)}.it.p1{border-left-color:var(--amb)}.it.p2{border-left-color:var(--blu)}
+.it .hd{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:2px solid var(--line);font-weight:700}
+.tag{font-size:14px;font-weight:700}
+.p0 .tag{color:var(--red)}.p1 .tag{color:var(--amb)}.p2 .tag{color:var(--blu)}
+.it img{width:100%;max-height:220px;object-fit:cover;display:block}
+.it .bd{padding:10px 12px}
+.it .loc{font-weight:700}
+.it .nt{color:var(--mut);font-size:15px;margin-top:4px}
+.it .ac{display:flex;gap:8px;padding:0 12px 12px}
+.empty{padding:22px 14px;border:2px dashed var(--line);border-radius:6px;text-align:center;color:var(--mut)}
+.warn{background:var(--acc);color:#0f1720;padding:10px 12px;border-radius:6px;font-weight:700;margin-bottom:12px}
+.stack{display:grid;gap:10px}
+/* RAPORT */
+#report{background:#d9d9d4;min-height:100vh}
+#report .bar{position:sticky;top:0;z-index:5;background:#0f1720;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px));display:flex;gap:8px;flex-wrap:wrap}
+#report .bar .btn{flex:1 1 140px;min-height:50px;font-size:16px}
+.paper{background:#fff;color:#000;max-width:210mm;margin:12px auto;padding:12mm 10mm;font:12pt/1.35 "Times New Roman",Georgia,serif}
+.paper h1{font:700 16pt/1.2 Arial,sans-serif;text-align:center;margin:0 0 4mm}
+.paper h2{font:700 13pt/1.2 Arial,sans-serif;margin:6mm 0 3mm;padding-bottom:1.5mm;border-bottom:2px solid #000}
+.paper table{width:100%;border-collapse:collapse}
+.paper th,.paper td{border:1px solid #000;padding:2mm;vertical-align:top;text-align:left;font-size:10.5pt}
+.paper th{background:#e6e6e6;font-family:Arial,sans-serif;font-size:10pt}
+.paper thead{display:table-header-group}
+.paper tr{break-inside:avoid;page-break-inside:avoid}
+.paper .c{text-align:center;width:11mm}
+.paper .ph{width:72mm;text-align:center}
+.paper .ph img{max-width:68mm;max-height:60mm;display:block;margin:0 auto}
+.paper .meta th{width:42mm;text-align:left}
+.paper .sig{display:flex;justify-content:space-between;gap:20mm;margin-top:18mm;break-inside:avoid}
+.paper .sig div{flex:1;border-top:1px solid #000;padding-top:1.5mm;text-align:center;font-size:10pt}
+.paper .p2{break-before:page;page-break-before:always}
+.u0{font-weight:700}
+@media (min-width:600px){.seg{grid-template-columns:repeat(3,1fr)}}
+@media print{
+ @page{size:A4;margin:14mm 12mm}
+ html,body{background:#fff!important}
+ #app,#report .bar{display:none!important}
+ #report{display:block!important;background:#fff;min-height:0}
+ .paper{margin:0;padding:0;max-width:none;box-shadow:none}
+ :root{padding:0}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <header class="top"><h1>Przegląd budowlany</h1><span id="cnt">0 wpisów</span></header>
+ <div id="warn" class="warn" hidden>Pamięć trwała jest niedostępna w tej przeglądarce. Dane znikną po odświeżeniu strony.</div>
+
+ <section class="card" aria-labelledby="h-meta">
+  <h2 id="h-meta">Metryka obiektu</h2>
+  <label for="m-obj">Nazwa / adres obiektu</label>
+  <input type="text" id="m-obj" autocomplete="off">
+  <label for="m-date">Data przeglądu</label>
+  <input type="date" id="m-date">
+  <label for="m-insp">Osoba przeprowadzająca przegląd</label>
+  <input type="text" id="m-insp" autocomplete="name">
+ </section>
+
+ <section class="card" aria-labelledby="h-new">
+  <h2 id="h-new">Nowy wpis</h2>
+  <label class="btn dark cam" for="photo">Zrób zdjęcie / wybierz z galerii</label>
+  <input type="file" id="photo" accept="image/*" capture="environment" hidden>
+  <div id="prev"><img id="prevImg" alt="Podgląd zdjęcia"><button type="button" class="btn sm dng" id="rmPhoto" style="margin-top:8px;width:100%">Usuń zdjęcie</button></div>
+  <label for="loc">Lokalizacja (kondygnacja / pomieszczenie / oś / elewacja)</label>
+  <input type="text" id="loc" autocomplete="off">
+  <label for="desc">Opis usterki / problemu</label>
+  <textarea id="desc" placeholder="np. Pęknięcie tynku na styku ściany nośnej ze stropem"></textarea>
+  <label id="l-pil">Pilność</label>
+  <div class="seg" role="radiogroup" aria-labelledby="l-pil">
+   <input type="radio" name="pil" id="pil0" value="0"><label for="pil0">Pilne</label>
+   <input type="radio" name="pil" id="pil1" value="1" checked><label for="pil1">Do naprawy bieżącej</label>
+   <input type="radio" name="pil" id="pil2" value="2"><label for="pil2">Zalecenie</label>
+  </div>
+  <div class="row"><button type="button" class="btn pri" id="add">Dodaj do dokumentacji</button></div>
+ </section>
+
+ <section aria-labelledby="h-list">
+  <h2 id="h-list">Zebrana dokumentacja</h2>
+  <div id="list"></div>
+ </section>
+
+ <section class="card stack">
+  <button type="button" class="btn pri" id="gen">Generuj raport / widok do druku (PDF)</button>
+  <button type="button" class="btn" id="csv">Eksport tabeli do CSV (Excel)</button>
+  <button type="button" class="btn dng" id="clr">Wyczyść cały przegląd</button>
+ </section>
+</div>
+
+<div id="report" hidden>
+ <div class="bar">
+  <button type="button" class="btn" id="back">Wróć do edycji</button>
+  <button type="button" class="btn pri" id="prt">Drukuj / Zapisz jako PDF</button>
+  <button type="button" class="btn" id="csv2">CSV</button>
+ </div>
+ <div class="paper" id="paper"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var PIL=["Pilne","Do naprawy bieżącej","Zalecenie"];
+var $=function(id){return document.getElementById(id)};
+var db=null,mem={items:[],meta:null,seq:1},useMem=false,items=[],editId=null,photoData="";
+
+/* ---------- IndexedDB (z awaryjnym trybem w pamięci) ---------- */
+function openDB(){return new Promise(function(res){
+ try{var q=indexedDB.open("przeglad-budowlany",1);
+  q.onupgradeneeded=function(){q.result.createObjectStore("items",{keyPath:"id",autoIncrement:true});q.result.createObjectStore("meta")};
+  q.onsuccess=function(){db=q.result;res()};
+  q.onerror=q.onblocked=function(){useMem=true;res()};
+ }catch(e){useMem=true;res()}});}
+function tx(store,mode,fn){return new Promise(function(res,rej){
+ var t=db.transaction(store,mode),r=fn(t.objectStore(store));
+ t.oncomplete=function(){res(r&&r.result)};t.onerror=t.onabort=function(){rej(t.error)}});}
+function getAll(){return useMem?Promise.resolve(mem.items.slice()):tx("items","readonly",function(s){return s.getAll()})}
+function putItem(o){if(useMem){if(!o.id)o.id=mem.seq++;var i=mem.items.findIndex(function(x){return x.id===o.id});if(i<0)mem.items.push(o);else mem.items[i]=o;return Promise.resolve()}
+ return tx("items","readwrite",function(s){return s.put(o)})}
+function delItem(id){if(useMem){mem.items=mem.items.filter(function(x){return x.id!==id});return Promise.resolve()}return tx("items","readwrite",function(s){return s.delete(id)})}
+function clearItems(){if(useMem){mem.items=[];return Promise.resolve()}return tx("items","readwrite",function(s){return s.clear()})}
+function getMeta(){return useMem?Promise.resolve(mem.meta):tx("meta","readonly",function(s){return s.get("m")})}
+function setMeta(m){if(useMem){mem.meta=m;return Promise.resolve()}return tx("meta","readwrite",function(s){return s.put(m,"m")})}
+function clearMeta(){if(useMem){mem.meta=null;return Promise.resolve()}return tx("meta","readwrite",function(s){return s.delete("m")})}
+
+/* ---------- narzędzia ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function today(){return new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+function fmtDate(d){return d&&/^\d{4}-\d\d-\d\d$/.test(d)?d.split("-").reverse().join("."):(d||"")}
+function nl(s){return esc(s).replace(/\n/g,"<br>")}
+function compress(file){return new Promise(function(res,rej){
+ var url=URL.createObjectURL(file),im=new Image();
+ im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,1000/w);
+  var c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);
+  var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.7))};
+ im.onerror=function(){URL.revokeObjectURL(url);rej(new Error("img"))};im.src=url})}
+
+/* ---------- metryka ---------- */
+function readMeta(){return{obj:$("m-obj").value,date:$("m-date").value,insp:$("m-insp").value}}
+function saveMeta(){setMeta(readMeta()).catch(function(){})}
+["m-obj","m-date","m-insp"].forEach(function(id){$(id).addEventListener("input",saveMeta)});
+
+/* ---------- lista ---------- */
+function render(){
+ $("cnt").textContent=items.length+" "+(items.length===1?"wpis":(items.length%10>1&&items.length%10<5&&(items.length%100<10||items.length%100>20)?"wpisy":"wpisów"));
+ var L=$("list");
+ if(!items.length){L.innerHTML='<div class="empty">Brak wpisów. Zrób zdjęcie usterki, opisz ją i dodaj do dokumentacji.</div>';return}
+ L.innerHTML=items.map(function(it,i){
+  var p=it.pil;
+  if(editId===it.id){
+   return '<div class="it p'+p+'" data-id="'+it.id+'"><div class="hd"><span>Lp. '+(i+1)+' – edycja</span></div>'+
+   (it.photo?'<img src="'+it.photo+'" alt="Zdjęcie do wpisu '+(i+1)+'">':'')+
+   '<div class="bd"><label>Lokalizacja</label><input type="text" id="e-loc" value="'+esc(it.loc)+'">'+
+   '<label>Opis usterki</label><textarea id="e-desc">'+esc(it.desc)+'</textarea>'+
+   '<label>Pilność</label><select id="e-pil">'+PIL.map(function(n,k){return'<option value="'+k+'"'+(k===p?' selected':'')+'>'+n+'</option>'}).join("")+'</select>'+
+   '<label>Uwagi / status</label><input type="text" id="e-note" value="'+esc(it.note||"")+'"></div>'+
+   '<div class="ac"><button type="button" class="btn sm pri" data-a="save">Zapisz zmiany</button><button type="button" class="btn sm" data-a="cancel">Anuluj</button></div></div>';
+  }
+  return '<div class="it p'+p+'" data-id="'+it.id+'"><div class="hd"><span>Lp. '+(i+1)+'</span><span class="tag">'+PIL[p]+'</span></div>'+
+  (it.photo?'<img src="'+it.photo+'" alt="Zdjęcie do wpisu '+(i+1)+'">':'')+
+  '<div class="bd"><div class="loc">'+esc(it.loc||"(brak lokalizacji)")+'</div><div>'+nl(it.desc)+'</div>'+(it.note?'<div class="nt">Uwagi: '+esc(it.note)+'</div>':'')+'</div>'+
+  '<div class="ac"><button type="button" class="btn sm" data-a="edit">Edytuj</button><button type="button" class="btn sm dng" data-a="del">Usuń</button></div></div>';
+ }).join("");
+}
+$("list").addEventListener("click",function(e){
+ var b=e.target.closest("button[data-a]");if(!b)return;
+ var card=b.closest(".it"),id=+card.dataset.id,it=items.find(function(x){return x.id===id}),a=b.dataset.a;
+ if(a==="edit"){editId=id;render()}
+ else if(a==="cancel"){editId=null;render()}
+ else if(a==="save"){it.loc=$("e-loc").value.trim();it.desc=$("e-desc").value.trim();it.pil=+$("e-pil").value;it.note=$("e-note").value.trim();
+  putItem(it).then(function(){editId=null;render()}).catch(function(){alert("Nie udało się zapisać zmian.")})}
+ else if(a==="del"){if(confirm("Usunąć wpis Lp. "+(items.indexOf(it)+1)+"?"))delItem(id).then(function(){items=items.filter(function(x){return x.id!==id});render()})}
+});
+
+/* ---------- dodawanie ---------- */
+$("photo").addEventListener("change",function(){
+ var f=this.files&&this.files[0];if(!f)return;
+ $("add").disabled=true;
+ compress(f).then(function(d){photoData=d;$("prevImg").src=d;$("prev").style.display="block"})
+ .catch(function(){alert("Nie udało się wczytać zdjęcia. Spróbuj ponownie.")})
+ .then(function(){$("add").disabled=false;$("photo").value=""});
+});
+$("rmPhoto").addEventListener("click",function(){photoData="";$("prev").style.display="none"});
+$("add").addEventListener("click",function(){
+ var loc=$("loc").value.trim(),desc=$("desc").value.trim();
+ if(!desc&&!photoData){alert("Dodaj zdjęcie lub wpisz opis usterki.");return}
+ var o={loc:loc,desc:desc,pil:+document.querySelector('input[name=pil]:checked').value,photo:photoData,note:"",ts:Date.now()};
+ putItem(o).then(function(){return getAll()}).then(function(all){items=all;render();
+  photoData="";$("prev").style.display="none";$("loc").value=loc;$("desc").value="";$("desc").focus();
+  window.scrollTo({top:$("h-list").getBoundingClientRect().top+scrollY-10,behavior:"smooth"})})
+ .catch(function(){alert("Nie udało się zapisać wpisu (zbyt mało miejsca?).")});
+});
+$("clr").addEventListener("click",function(){
+ if(!items.length&&!$("m-obj").value)return;
+ if(confirm("Wyczyścić CAŁY przegląd (wszystkie wpisy i zdjęcia)? Tej operacji nie można cofnąć.")&&confirm("Na pewno usunąć wszystko?"))
+  Promise.all([clearItems(),clearMeta()]).then(function(){items=[];editId=null;$("m-obj").value="";$("m-insp").value="";$("m-date").value=today();render()});
+});
+
+/* ---------- CSV ---------- */
+function csvCell(s){return'"'+String(s==null?"":s).replace(/"/g,'""')+'"'}
+function exportCsv(){
+ if(!items.length){alert("Brak wpisów do eksportu.");return}
+ var m=readMeta(),r=[];
+ r.push(["Obiekt",m.obj].map(csvCell).join(";"));
+ r.push(["Data przeglądu",fmtDate(m.date)].map(csvCell).join(";"));
+ r.push(["Inspektor",m.insp].map(csvCell).join(";"));
+ r.push("");
+ r.push(["Lp.","Lokalizacja","Opis usterki","Pilność","Uwagi / Status"].map(csvCell).join(";"));
+ items.forEach(function(it,i){r.push([i+1,it.loc,it.desc,PIL[it.pil],it.note||""].map(csvCell).join(";"))});
+ var data="\ufeff"+r.join("\r\n"),name="przeglad_"+(m.date||today())+".csv";
+ var fallback=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)};
+ if(window.claude&&claude.use){claude.use("downloads").then(function(d){if(d)d.save({filename:name,data:data}).catch(function(e){if(!e||e.code!=="declined")alert("Nie udało się zapisać pliku CSV.")});else fallback()},fallback)}
+ else fallback();
+}
+$("csv").addEventListener("click",exportCsv);$("csv2").addEventListener("click",exportCsv);
+
+/* ---------- raport ---------- */
+$("gen").addEventListener("click",function(){
+ if(!items.length){alert("Dodaj przynajmniej jeden wpis.");return}
+ var m=readMeta();
+ var h='<h1>Dokumentacja z przeglądu budowlanego<br><small style="font-weight:400;font-size:11pt">Załącznik do protokołu przeglądu</small></h1>'+
+ '<table class="meta"><tr><th>Obiekt</th><td>'+esc(m.obj)+'</td></tr><tr><th>Data przeglądu</th><td>'+esc(fmtDate(m.date))+'</td></tr><tr><th>Osoba przeprowadzająca przegląd</th><td>'+esc(m.insp)+'</td></tr><tr><th>Liczba wpisów</th><td>'+items.length+'</td></tr></table>'+
+ '<h2>Część 1. Dokumentacja fotograficzna</h2><table><thead><tr><th class="c">Lp.</th><th class="ph">Zdjęcie</th><th>Lokalizacja</th><th>Opis usterki</th></tr></thead><tbody>'+
+ items.map(function(it,i){return'<tr><td class="c">'+(i+1)+'</td><td class="ph">'+(it.photo?'<img src="'+it.photo+'" alt="Zdjęcie '+(i+1)+'">':'brak zdjęcia')+'</td><td>'+esc(it.loc)+'</td><td>'+nl(it.desc)+'</td></tr>'}).join("")+
+ '</tbody></table>'+
+ '<div class="p2"><h2>Część 2. Zestawienie zbiorcze usterek</h2><table><thead><tr><th class="c">Lp.</th><th style="width:34mm">Lokalizacja</th><th>Opis usterki</th><th style="width:26mm">Pilność</th><th style="width:36mm">Uwagi / Status</th></tr></thead><tbody>'+
+ items.map(function(it,i){return'<tr><td class="c">'+(i+1)+'</td><td>'+esc(it.loc)+'</td><td>'+nl(it.desc)+'</td><td class="'+(it.pil===0?'u0':'')+'">'+PIL[it.pil]+'</td><td>'+esc(it.note||"")+'</td></tr>'}).join("")+
+ '</tbody></table><div class="sig"><div>Miejscowość, data</div><div>Podpis osoby przeprowadzającej przegląd</div></div></div>';
+ $("paper").innerHTML=h;
+ document.title="Przegląd – "+(m.obj||"obiekt")+" – "+fmtDate(m.date);
+ $("app").hidden=true;$("report").hidden=false;window.scrollTo(0,0);
+});
+$("back").addEventListener("click",function(){$("report").hidden=true;$("app").hidden=false;document.title="Przegląd budowlany – karta usterek"});
+$("prt").addEventListener("click",function(){window.print()});
+
+/* ---------- start ---------- */
+openDB().then(function(){return Promise.all([getAll(),getMeta()])}).catch(function(){useMem=true;return[[],null]}).then(function(r){
+ items=r[0]||[];var m=r[1]||{};
+ $("m-obj").value=m.obj||"";$("m-insp").value=m.insp||"";$("m-date").value=m.date||today();
+ $("warn").hidden=!useMem;render();
+});
+})();
+</script>
+</body>
+</html>
